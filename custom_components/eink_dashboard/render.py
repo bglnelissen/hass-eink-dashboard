@@ -2195,9 +2195,11 @@ def render_calendar(
 
     show_calendar = widget.get("show_calendar", False)
     positie = widget.get("calendar_position", "inline")
-    naam_grootte = widget.get(
-        "calendar_font_size",
-        round(font_size * (0.65 if positie == "below_time" else 1.0)),
+    # int(...) because the size comes out of a config dict that the type
+    # checker cannot see into; an empty field falls back to the default.
+    naam_grootte = int(
+        widget.get("calendar_font_size")
+        or round(font_size * (0.65 if positie == "below_time" else 1.0))
     )
     font_naam = _load_font(naam_grootte, font=widget.get("font", "roboto"))
     # The calendar name is secondary to both the time and the summary, but at

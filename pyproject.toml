@@ -51,4 +51,4 @@ include = [
     "custom_components/eink_dashboard/store.py",
 ]
 [tool.ty.overrides.rules]
-unresolved-import = "ignore"
+import-not-found = "ignore"
