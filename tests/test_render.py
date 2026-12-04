@@ -2531,6 +2531,37 @@ class TestRenderCalendar:
         met = self._render({"show_calendar": True}, events=events)
         assert self._inkt(met) > self._inkt(zonder)
 
+    def test_enter_in_the_summary_is_drawn_as_a_space(self) -> None:
+        """A line break in a title must not stop the whole widget.
+
+        Someone typed an Enter in a title in the iCloud calendar, and Pillow
+        refuses to measure text with a line break in it ("can't measure
+        length of multiline text"). The dashboard then stayed on its last
+        good image for a day. A row has room for one line, so the break
+        becomes a space, and the row looks as if it was typed that way.
+        """
+
+        def event(summary: str) -> list[dict]:
+            return [
+                {
+                    "entity_id": "calendar.sophie",
+                    "calendar": "Sophie",
+                    "start": f"{dt.date.today()}T09:00:00",
+                    "summary": summary,
+                }
+            ]
+
+        widget = {"show_calendar": True}
+        met_enter = self._render(
+            widget,
+            events=event("Sophie zaal hockey uit \n10.10 shinty 10.50 "),
+        )
+        met_spatie = self._render(
+            widget,
+            events=event("Sophie zaal hockey uit 10.10 shinty 10.50"),
+        )
+        assert met_enter.tobytes() == met_spatie.tobytes()
+
     def test_name_is_shown_even_when_the_summary_repeats_it(self) -> None:
         """Bas wants the name on every row, also on "Guust hockeytraining"."""
         events = [

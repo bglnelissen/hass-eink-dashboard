@@ -2256,8 +2256,16 @@ def render_calendar(
             draw.text((x, y), tijdstip, fill=tijd_kleur, font=font_row)
         tekst_x = x + time_width
 
-        samenvatting = str(event.get("summary") or "")
-        naam = str(event.get("calendar") or "") if show_calendar else ""
+        # A row is one line. An Enter typed in a title would otherwise reach
+        # Pillow, which refuses to measure text with a line break and takes
+        # the whole dashboard down with it. split() without an argument also
+        # eats tabs, double spaces and the stray space at the end.
+        samenvatting = " ".join(str(event.get("summary") or "").split())
+        naam = (
+            " ".join(str(event.get("calendar") or "").split())
+            if show_calendar
+            else ""
+        )
         # Hard cut on character count keeps a name column the same width for
         # every row, which reads calmer than cutting on pixel width.
         if naam and naam_tekens:
